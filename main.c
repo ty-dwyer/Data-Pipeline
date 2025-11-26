@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <time.h>
 
 uint8_t hamming_encode(uint8_t data)
 {
@@ -177,38 +179,114 @@ void print_bits(uint16_t value, int bits)
 
 int main()
 {
-    uint8_t data = 0b1010;
+    char input[256];
+    srand(time(NULL));
 
-    printf("Original 4-bit data:      ");
-    print_bits(data, 4);
+    while (1)
+    {
+        printf("Enter binary message: ");
+        if (!scanf("%255s", input))
+            continue;
+
+        int valid = 1;
+        for (int i = 0; input[i]; i++)
+        {
+            if (input[i] != '0' && input[i] != '1')
+            {
+                valid = 0;
+                break;
+            }
+        }
+
+        if (!valid)
+        {
+            printf("Invalid input. Please try again\n");
+            continue;
+        }
+
+        break;
+    }
+
+    int len = 0;
+    while (input[len]) len++;
+
+    int pad = (4 - (len % 4)) % 4;
+
+    printf("\nInput length: %d bits, padding with %d zeros.\n", len, pad);
+
+    int total_bits = len + pad;
+    uint8_t bits[300];
+    int index = 0;
+
+    for (int i = 0; i < pad; i++)
+        bits[index++] = 0;
+
+    for (int i = 0; i < len; i++)
+        bits[index++] = input[i] - '0';
+
+    int blocks = total_bits / 4;
+    printf("Processing %d blocks of 4 bits...\n\n", blocks);
+
+    uint8_t final_output_bits[300];
+    int out_pos = 0;
+
+    for (int b = 0; b < blocks; b++)
+    {
+        printf("=== BLOCK %d ===\n", b + 1);
+
+        uint8_t d =
+            (bits[b*4 + 0] << 3) |
+            (bits[b*4 + 1] << 2) |
+            (bits[b*4 + 2] << 1) |
+            (bits[b*4 + 3] << 0);
+
+        printf("Input 4 bits:       ");
+        print_bits(d, 4);
+        printf("\n");
+
+        // hamming encoded
+        uint8_t h = hamming_encode(d);
+        printf("Hamming encoded:    ");
+        print_bits(h, 7);
+        printf("\n");
+
+        // convolution encoding
+        uint16_t ce = convolution_encode(h);
+        printf("Convolution encoded:");
+        print_bits(ce, 14);
+        printf("\n");
+
+        // random bit flips for each block
+        int bit = rand() % 14;
+        uint16_t noise = ce ^ (1 << bit);
+        printf("Noise received (bit %d flipped): ", bit);
+        print_bits(noise, 14);
+        printf("\n");
+
+
+        // convolution decode
+        uint8_t hd = convolution_decode(noise);
+        printf("Conv decoded:       ");
+        print_bits(hd, 7);
+        printf("\n");
+
+        // hamming decode
+        int corrected;
+        uint8_t final = hamming_decode(hd, &corrected);
+        printf("Final 4-bit output: ");
+        print_bits(final, 4);
+        printf("\n");
+
+        final_output_bits[out_pos++] = (final >> 3) & 1;
+        final_output_bits[out_pos++] = (final >> 2) & 1;
+        final_output_bits[out_pos++] = (final >> 1) & 1;
+        final_output_bits[out_pos++] = (final >> 0) & 1;
+    }
+
+    printf("==== FINAL OUTPUT ====\n");
+    for (int i = 0; i < out_pos; i++)
+        printf("%d", final_output_bits[i]);
     printf("\n");
-
-    uint8_t ham = hamming_encode(data);
-    printf("Hamming encoded (7-bit):  ");
-    print_bits(ham, 7);
-    printf("\n");
-
-    uint16_t conv = convolution_encode(ham);
-    printf("Convolution encoded (14-bit): ");
-    print_bits(conv, 14);
-    printf("\n");
-
-    // TODO add more noise for compiler profiling
-    uint16_t noise = conv ^ (1 << 5); // flip bit 5
-    printf("Noisy received (14-bit):      ");
-    print_bits(noise, 14);
-    printf("\n");
-
-    uint8_t ham_decoded = convolution_decode(noise);
-    printf("Decoded Hamming (7-bit):   ");
-    print_bits(ham_decoded, 7);
-    printf("\n");
-
-    int corrected = 0;
-    uint8_t final_data = hamming_decode(ham_decoded, &corrected);
-
-    printf("Final decoded 4-bit:       ");
-    print_bits(final_data, 4);
 
     return 0;
 }
