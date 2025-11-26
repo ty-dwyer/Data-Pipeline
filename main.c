@@ -276,6 +276,7 @@ int main()
         printf("Final 4-bit output: ");
         print_bits(final, 4);
         printf("\n");
+        printf("\n");
 
         final_output_bits[out_pos++] = (final >> 3) & 1;
         final_output_bits[out_pos++] = (final >> 2) & 1;
