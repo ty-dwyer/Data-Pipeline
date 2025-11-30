@@ -23,7 +23,7 @@ The program also supports any input length by splitting the input into 4-bit blo
 
 ## 2. How to Use the Implementation
 
-#### [Watch the video demo](https://youtu.be/PrCOTVe95oc)
+#### [Watch the video demo here](https://youtu.be/PrCOTVe95oc)
 
 On FABRIC run the code cells in order:
 
