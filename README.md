@@ -1,6 +1,6 @@
 # project-ty-dwyer
 
-##1. Project Overview
+## 1. Project Overview
 
 This project implements a data communication pipeline using two combined coding schemes:
 
@@ -15,11 +15,13 @@ Uses a 2 state convolutional encoder
 The receiver applies a Viterbi decoding to recover the most likely bit sequence and to account for noise
 
 Pipeline Summary
-```User Input → Hamming Encode → Convolution Encode → (Noise) → Viterbi Decode → Hamming Decode → Final Output```
+```
+User Input → Hamming Encode → Convolution Encode → (Noise) → Viterbi Decode → Hamming Decode → Final Output
+```
 
 The program also supports any input length by splitting the input into 4-bit blocks and processed separately 
 
-##2. How to Use the Implementation
+## 2. How to Use the Implementation
 
 On FABRIC run the code cells in order:
 
@@ -58,9 +60,13 @@ while True:
 
 If using a terminal run these commands, and ignore run.ipynb:
 
-```gcc main.c -o main -Wall -Wextra```
+```
+gcc main.c -o main -Wall -Wextra
+```
 
-```./main```
+```
+./main
+```
 
 This will then prompt the user for input
 
@@ -72,7 +78,7 @@ flip one random bit in each block
 decode via Viterbi + Hamming
 print corrected output
 
-##3. Limitations
+## 3. Limitations
 
 **Hamming Code:**
 Only corrects single-bit errors
@@ -93,7 +99,7 @@ Current implementation only supports random single-bit flips
 Requires pexpect for interactive input
 Direct !./main input does not work on FABRIC notebooks
 
-##4. Future Work
+## 4. Future Work
 
 If given 3 more months of development time, I would add the following additions to the system:
 
