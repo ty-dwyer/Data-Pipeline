@@ -23,10 +23,12 @@ The program also supports any input length by splitting the input into 4-bit blo
 
 ## 2. How to Use the Implementation
 
+#### [Watch the video demo](https://youtu.be/PrCOTVe95oc)
+
 On FABRIC run the code cells in order:
 
 ```bash
-gcc main.c -o main -Wall -Wextra
+!gcc main.c -o main -Wall -Wextra
 ```
 ```bash
 !pip install pexpect
